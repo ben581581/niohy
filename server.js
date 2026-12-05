@@ -8,6 +8,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { Redis } from '@upstash/redis';
+import { put as blobPut, get as blobGet } from '@vercel/blob';
 import * as vercelFunctions from '@vercel/functions';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -21,6 +22,7 @@ const DATA_FILE = path.join(DATA_DIR, 'niohy-db.json');
 const LEGACY_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const REDIS_KEY = process.env.NIOHY_REDIS_KEY || 'niohy:db:v1';
+const BLOB_PATH = process.env.NIOHY_BLOB_PATH || 'niohy/db-v1.json';
 const HOUR = 3600 * 1000;
 
 function emitMetric(name, value, tags) {
@@ -31,7 +33,9 @@ function emitMetric(name, value, tags) {
   } catch { /* no-op outside supported runtime */ }
 }
 
-/* ---------------- 儲存層（Upstash Redis 優先，本機自動退回 JSON 檔） ---------------- */
+function hasBlob() {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || (process.env.VERCEL_OIDC_TOKEN && process.env.BLOB_STORE_ID));
+}
 let db = null;
 let _redis = null;
 
@@ -114,6 +118,18 @@ async function load() {
     await save();
     return;
   }
+  if (hasBlob()) {
+    const res = await blobGet(BLOB_PATH, { access: 'private', useCache: false });
+    emitMetric('storage.duration_ms', performance.now() - t0, { backend: 'blob', op: 'load' });
+    if (res && res.statusCode === 200 && res.stream) {
+      const text = await new Response(res.stream).text();
+      db = normalizeDb(text);
+      return;
+    }
+    db = seed();
+    await save();
+    return;
+  }
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   const target = fs.existsSync(DATA_FILE) ? DATA_FILE : fs.existsSync(LEGACY_FILE) ? LEGACY_FILE : null;
   if (target) {
@@ -130,6 +146,16 @@ async function save() {
   if (redis) {
     await redis.set(REDIS_KEY, db);
     emitMetric('storage.duration_ms', performance.now() - t0, { backend: 'redis', op: 'save' });
+    return;
+  }
+  if (hasBlob()) {
+    await blobPut(BLOB_PATH, JSON.stringify(db), {
+      access: 'private',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: 'application/json',
+    });
+    emitMetric('storage.duration_ms', performance.now() - t0, { backend: 'blob', op: 'save' });
     return;
   }
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
