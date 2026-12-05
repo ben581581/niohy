@@ -77,13 +77,13 @@ function defaultSettings() {
     courts: [
       {
         name: '景觀大道網球場（橋下半室內）',
-        short: '景觀大道・橋下遮雨',
-        mapUrl: 'https://share.google/h2YObmdqWFNQwAsWL',
+        short: '景觀大道球場·遮陽避雨',
+        mapUrl: 'https://maps.app.goo.gl/DSpeiH3RYyseYK9i7',
       },
       {
         name: '天公壇球場（公六網球場）',
         short: '天公壇球場',
-        mapUrl: 'https://www.google.com/maps/place/?q=place_id:ChIJn6s0XZE1aDQRMKGDSn2hqLE',
+        mapUrl: 'https://maps.app.goo.gl/LrjJDUAKByqmZZzx8',
       },
     ],
     capacity: 4,
@@ -94,9 +94,22 @@ function defaultSettings() {
 
 function normalizeDb(raw) {
   const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  const defaults = defaultSettings();
+  const settings = { ...defaults, ...(parsed.settings || {}) };
+  if (Array.isArray(settings.courts)) {
+    settings.courts = settings.courts.map((c) => {
+      if (c.mapUrl === 'https://share.google/h2YObmdqWFNQwAsWL' || c.short === '景觀大道・橋下遮雨') {
+        return { ...c, short: defaults.courts[0].short, mapUrl: defaults.courts[0].mapUrl };
+      }
+      if (c.mapUrl && c.mapUrl.includes('ChIJn6s0XZE1aDQRMKGDSn2hqLE')) {
+        return { ...c, mapUrl: defaults.courts[1].mapUrl };
+      }
+      return c;
+    });
+  }
   return {
     isDemo: Boolean(parsed.isDemo),
-    settings: { ...defaultSettings(), ...(parsed.settings || {}) },
+    settings,
     slots: parsed.slots || [],
     bookings: parsed.bookings || [],
     clients: parsed.clients || [],

@@ -159,17 +159,6 @@ a { color: inherit; }
 .balls.lg .ball { width: 26px; height: 26px; border-width: 1.75px; }
 .balls.lg .ball.on { background: var(--obsidian); border-color: var(--obsidian); }
 .balls.lg .ball.me { background: var(--ball); border-color: var(--obsidian); box-shadow: 0 0 0 3px rgba(212, 249, 56, .35); }
-.balls.lg .ball.on::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%;
-  background:
-    radial-gradient(circle at -22% 50%, transparent 53%, rgba(255,255,255,.72) 55%, rgba(255,255,255,.72) 60%, transparent 62%),
-    radial-gradient(circle at 122% 50%, transparent 53%, rgba(255,255,255,.72) 55%, rgba(255,255,255,.72) 60%, transparent 62%);
-}
-.balls.lg .ball.me::after {
-  background:
-    radial-gradient(circle at -22% 50%, transparent 53%, rgba(9,12,11,.55) 55%, rgba(9,12,11,.55) 60%, transparent 62%),
-    radial-gradient(circle at 122% 50%, transparent 53%, rgba(9,12,11,.55) 55%, rgba(9,12,11,.55) 60%, transparent 62%);
-}
 
 .cap-bar { height: 4px; border-radius: 99px; background: var(--line-2); overflow: hidden; }
 .cap-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--obsidian); transition: width .4s var(--ease); }

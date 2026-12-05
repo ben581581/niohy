@@ -81,7 +81,7 @@
               <strong>${esc(st.tagline || '隨時能開始 · 分享網球的樂趣')}</strong>
               <div class="bento-creds">${badges.map(esc).join(' · ')}</div>
             </div>
-            ${st.lineUrl ? `<a class="bento-line-cta" href="${esc(st.lineUrl)}" target="_blank" rel="noopener"><i></i>LINE 諮詢借拍 ${icon('arrowUpRight')}</a>` : ''}
+            ${st.lineUrl ? `<a class="bento-line-cta" href="${esc(st.lineUrl)}" target="_blank" rel="noopener"><i></i>LINE 諮詢 ${icon('arrowUpRight')}</a>` : ''}
           </div>
           ${courts.length ? `<div class="bento-courts">
             ${courts.map((c, i) => `<a class="bento-court" href="${esc(c.mapUrl)}" target="_blank" rel="noopener">
