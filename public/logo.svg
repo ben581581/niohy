@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="48" fill="#080b0a" stroke="#2c3a35" stroke-width="2"/>
+  <!-- Outer right crescent arc -->
+  <path d="M22 14 C 46 2, 78 10, 88 38 C 95 58, 86 79, 70 89 C 83 77, 89 58, 84 39 C 76 14, 47 7, 22 14 Z" fill="#ffffff"/>
+  <!-- Upper tennis ball seam -->
+  <path d="M17 19 C 35 33, 62 33, 81 19" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
+  <!-- Lower tennis ball seam -->
+  <path d="M19 80 C 39 67, 65 67, 85 82" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
+  <!-- Calligraphic Niohy 'N' monogram -->
+  <path d="M31.5 70 L 42 44.5 L 57.5 62.5 C 56 51, 59 43, 68 27.5" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

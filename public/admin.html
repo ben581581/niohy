@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090c0b">
+  <meta name="robots" content="noindex">
+  <title>教練後台｜新竹網球教練 Niohy Tennis</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800;900&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="admin">
+  <!-- PIN 登入 -->
+  <div id="login" class="admin-login" hidden>
+    <div class="hero-lines"></div>
+    <div class="login-card">
+      <div class="logo" id="loginBall"></div>
+      <h1>教練後台</h1>
+      <p id="loginSub">@hsinchu_niohy_tennis · 輸入 PIN 進入管理</p>
+      <div class="pin-dots" id="pinDots" aria-live="polite"></div>
+      <div class="keypad" id="keypad">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="del" class="k-fn" aria-label="刪除">⌫</button><button data-k="0">0</button><button data-k="go" class="k-go">進入</button>
+      </div>
+      <div class="login-hint" id="loginHint"></div>
+      <div class="login-hint"><a href="/">← 回到學員預約頁</a></div>
+    </div>
+  </div>
+
+  <!-- 後台 -->
+  <div id="app" class="shell" hidden>
+    <aside class="side">
+      <a class="brand" href="#overview"><span id="sideBall"></span><span style="min-width:0;overflow:hidden"><small>NIOHY TENNIS</small><span id="sideName" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">新竹網球教練</span></span></a>
+      <nav id="sideNav" style="display:grid;gap:4px"></nav>
+      <div class="spacer"></div>
+      <a class="nav-item small" href="/" target="_blank" rel="noopener"><span data-ico="external"></span>開啟學員頁</a>
+      <button class="nav-item small" data-action="logout"><span data-ico="logout"></span>登出</button>
+    </aside>
+    <main class="main">
+      <div class="mobile-admin-bar">
+        <span class="m-brand"><span id="mobBall"></span><span id="mobName">新竹網球教練</span></span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <a class="btn btn-ghost btn-sm" href="/" target="_blank" rel="noopener">學員頁 ↗</a>
+          <button class="btn btn-ghost btn-sm" data-action="logout">登出</button>
+        </div>
+      </div>
+      <header class="main-head">
+        <div><h1 id="pageTitle"></h1><div class="sub" id="pageSub"></div></div>
+        <div class="actions" id="pageActions"></div>
+      </header>
+      <div id="page"></div>
+    </main>
+    <nav class="bottom-nav" id="bottomNav"></nav>
+  </div>
+
+  <div id="toastRoot"></div>
+  <script src="/common.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

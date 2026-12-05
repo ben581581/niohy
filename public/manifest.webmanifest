@@ -1,0 +1,20 @@
+{
+  "name": "新竹網球教練｜現在開始學網球 (@hsinchu_niohy_tennis)",
+  "short_name": "新竹網球排課",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080b0a",
+  "theme_color": "#081614",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/logo.jpg",
+      "sizes": "320x320",
+      "type": "image/jpeg"
+    }
+  ]
+}

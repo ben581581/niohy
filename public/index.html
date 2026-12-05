@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090c0b">
+  <title>新竹網球教練｜現在開始學網球</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800;900&family=Noto+Serif+TC:wght@600;700&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="client">
+  <header class="hero">
+    <div class="hero-lines"></div>
+    <div class="wrap">
+      <div class="topbar">
+        <a class="brand" href="/">
+          <span id="brandBall"></span>
+          <span class="brand-txt">
+            <b id="coachName">新竹網球教練｜現在開始學網球</b>
+            <small id="coachHandle">@hsinchu_niohy_tennis</small>
+          </span>
+        </a>
+        <div class="topbar-right">
+          <a class="mode-link" href="/admin" title="切換至教練管理模式">教練後台</a>
+          <button id="userBtn" class="user-chip guest" type="button">登入</button>
+        </div>
+      </div>
+      <div class="hero-copy">
+        <div class="hero-kicker"><i></i>HSINCHU · SEMI-INDOOR TENNIS ATELIER</div>
+        <h1 id="greet">現在開始學網球，<br><em>隨時都能上場。</em></h1>
+        <p class="hero-sub" id="heroSub">景觀大道橋下半室內遮陽避雨 · 零基礎友善精緻小班</p>
+      </div>
+    </div>
+    <div id="heroBall"></div>
+  </header>
+
+  <main class="wrap panel">
+    <nav class="seg" role="tablist" aria-label="切換頁面">
+      <button role="tab" id="tabBookBtn" aria-selected="true" aria-controls="tabBook" data-tab="book">預約時段</button>
+      <button role="tab" id="tabMineBtn" aria-selected="false" aria-controls="tabMine" data-tab="mine">我的課程 <span class="badge" id="mineBadge" hidden>0</span></button>
+    </nav>
+
+    <section id="tabBook" role="tabpanel" aria-labelledby="tabBookBtn">
+      <div id="nextBanner"></div>
+      <div id="coachCard"></div>
+      <div class="section-title">
+        <h2 id="monthLabel">選擇日期</h2>
+        <div class="view-pills" role="group" aria-label="瀏覽方式">
+          <button type="button" class="vpill" data-view="day" aria-pressed="true">依日期</button>
+          <button type="button" class="vpill" data-view="avail" aria-pressed="false">近期空位</button>
+        </div>
+      </div>
+      <div id="daySection">
+        <div class="daystrip-wrap"><div class="daystrip" id="daystrip" role="group" aria-label="日期"></div></div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="ball on"></i>已預約</span>
+          <span><i class="ball"></i>空位</span>
+          <span><i class="ball on me"></i>你的席次</span>
+          <span style="margin-left:auto">左右滑動選日期</span>
+        </div>
+        <div class="section-title"><h2 id="dayLabel"></h2><span id="dayCount"></span></div>
+      </div>
+      <div class="slots" id="slotList" aria-live="polite">
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+    </section>
+
+    <section id="tabMine" role="tabpanel" aria-labelledby="tabMineBtn" hidden></section>
+
+    <footer class="site-foot" id="siteFoot"></footer>
+  </main>
+
+  <div id="toastRoot"></div>
+  <script src="/common.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
