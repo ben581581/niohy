@@ -104,6 +104,18 @@
   const isLocked = (s) => now() >= s.cutoffMs;
   const isPast = (s) => now() >= s.startMs;
 
+  function buildPromoteMsg(s, person) {
+    const courtLine = s.court || (A.settings && A.settings.location) || '';
+    return [
+      `🎾 哈囉 ${person.name}！好消息～`,
+      `你候補的【${D.short(s.date)} ${s.start}–${s.end}｜${s.title}】剛剛有空位，系統已幫你自動遞補進正式名單囉！`,
+      courtLine ? `📍 球場：${courtLine}${s.mapUrl ? `（${s.mapUrl}）` : ''}` : '',
+      `⏰ 開課前 ${A.settings.cutoffHours} 小時以前若臨時無法上課，可到預約網自行換時段或取消：`,
+      `${location.origin}/`,
+      `到時候球場見！`,
+    ].filter(Boolean).join('\n');
+  }
+
   /* ================= 總覽 ================= */
   function lessonRow(s) {
     const empty = Math.max(0, s.capacity - s.roster.length);
@@ -123,7 +135,18 @@
       `<button class="btn btn-ghost" data-action="copy-open">${icon('copy')}複製空位公告</button><button class="btn btn-ghost" data-action="batch">${icon('repeat')}批次排課</button><button class="btn btn-ball" data-action="new-slot">${icon('plus')}新增時段</button>`);
     loading();
     const end = D.add(A.today, 6);
-    const [slots, clients] = await Promise.all([fetchSlots(A.today, end), ensureClients(true)]);
+    const [slots, clients, nextWeekSlots] = await Promise.all([
+      fetchSlots(A.today, end),
+      ensureClients(true),
+      fetchSlots(D.add(A.today, 7), D.add(A.today, 13)),
+    ]);
+    const allOpen = [...slots, ...nextWeekSlots].filter((s) => s.status === 'open' && !isPast(s));
+    const pendingNotify = [];
+    allOpen.forEach((s) => {
+      s.roster.forEach((p) => {
+        if (p.promoted && !p.notifiedAt) pendingNotify.push({ s, p });
+      });
+    });
     const open = slots.filter((s) => s.status === 'open');
     const todayS = open.filter((s) => s.date === A.today);
     const tmrS = open.filter((s) => s.date === D.add(A.today, 1));
@@ -144,6 +167,18 @@
       else if (!isLocked(s) && s.startMs - now() < 72 * TB.HOUR && s.bookedCount <= 1) alerts.push([s, 'info', 'var(--muted)', `<b>${when} ${esc(s.title)}</b> 目前只有 ${s.bookedCount} 人，快截止了`]);
     });
 
+    const notifyHtml = pendingNotify.map(({ s, p }) => {
+      const when = `${D.rel(s.date, A.today) || D.short(s.date)} ${s.start}`;
+      return `<div class="alert-row notify-row" role="button" tabindex="0" data-action="open-slot" data-id="${s.id}">
+        <span style="color:var(--amber)">${icon('message')}</span>
+        <span style="flex:1;min-width:0"><span class="tag tag-wait" style="margin-right:6px">遞補待通知</span><b>${esc(p.name)}</b> 已補進 <b>${when} ${esc(s.title)}</b></span>
+        <span class="actions" style="flex:none">
+          <button type="button" class="btn btn-ball btn-sm" data-action="copy-notify" data-slot-id="${s.id}" data-booking-id="${p.bookingId}">${icon('copy')}複製 LINE 通知</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="mark-notified" data-booking-id="${p.bookingId}" title="標記為已通知">${icon('check')}已通知</button>
+        </span>
+      </div>`;
+    }).join('');
+
     $('#page').innerHTML = `
       ${A.pinDefault ? `<div class="note note-warn banner">${icon('alert')}<div>你還在使用預設 PIN <b>1234</b>，任何人都能進入後台。<a href="#settings" style="font-weight:800">立即修改 →</a></div></div>` : ''}
       <div class="kpis">
@@ -158,9 +193,9 @@
         <section class="card"><div class="card-head"><h2>${icon('lock')}明天 · ${D.short(D.add(A.today, 1))}</h2><span class="muted">${tmrS.length} 堂</span></div>
           ${tmrS.length ? tmrS.map(lessonRow).join('') : '<div class="empty" style="padding:24px">明天沒有排課</div>'}</section>
       </div>
-      <section class="card"><div class="card-head"><h2>${icon('sparkle')}需要注意</h2><span class="muted">未來 7 天</span></div>
-        ${alerts.length ? alerts.slice(0, 8).map(([s, ic, col, txt]) => `<div class="alert-row" role="button" tabindex="0" data-action="open-slot" data-id="${s.id}"><span style="color:${col}">${icon(ic)}</span><span>${txt}</span><span style="margin-left:auto;color:var(--muted)">${icon('right')}</span></div>`).join('')
-          : `<div class="alert-row" style="cursor:default">${icon('check')}<span>一切順利，沒有需要處理的事項</span></div>`}
+      <section class="card"><div class="card-head"><h2>${icon('sparkle')}需要注意</h2><span class="muted">未來 7 天${pendingNotify.length ? ` · ${pendingNotify.length} 位待通知` : ''}</span></div>
+        ${notifyHtml}${alerts.length ? alerts.slice(0, 8).map(([s, ic, col, txt]) => `<div class="alert-row" role="button" tabindex="0" data-action="open-slot" data-id="${s.id}"><span style="color:${col}">${icon(ic)}</span><span>${txt}</span><span style="margin-left:auto;color:var(--muted)">${icon('right')}</span></div>`).join('')
+          : (!notifyHtml ? `<div class="alert-row" style="cursor:default">${icon('check')}<span>一切順利，沒有需要處理的事項</span></div>` : '')}
       </section>`;
   }
 
@@ -228,10 +263,14 @@
     };
 
     function seat(p, i, wait) {
-      const meta = wait ? `登記於 ${D.msLabel(p.createdAt)}` : `${p.by === 'admin' ? '教練代訂' : p.promoted ? '候補遞補' : '自行預約'} · ${D.msLabel(p.createdAt)}`;
-      return `<div class="seat ${wait ? 'wait' : ''}">
+      const needNotify = !wait && p.promoted && !p.notifiedAt;
+      const meta = wait
+        ? `登記於 ${D.msLabel(p.createdAt)}`
+        : `${p.by === 'admin' ? '教練代訂' : p.promoted ? (p.notifiedAt ? '候補遞補（已通知）' : '候補遞補') : '自行預約'} · ${D.msLabel(p.createdAt)}`;
+      return `<div class="seat ${wait || needNotify ? 'wait' : ''}">
         <span class="seat-num">${wait ? '#' : ''}${i + 1}</span><span class="avatar soft">${esc(initials(p.name))}</span>
-        <div class="who"><b>${esc(p.name)}</b><small><a href="tel:${esc(p.phone)}">${esc(fmtPhone(p.phone))}</a> · ${meta}</small></div>
+        <div class="who"><b>${esc(p.name)}${needNotify ? ' <span class="tag tag-wait" style="margin-left:4px">待通知</span>' : ''}</b><small><a href="tel:${esc(p.phone)}">${esc(fmtPhone(p.phone))}</a> · ${meta}</small></div>
+        ${needNotify ? `<button class="btn btn-sm btn-ball" data-notify-copy="${p.bookingId}">${icon('copy')}複製通知</button>` : ''}
         ${wait ? `<button class="btn btn-sm btn-court" data-promote="${p.bookingId}">${icon('up')}遞補</button>` : ''}
         <button class="icon-btn danger" data-remove="${p.bookingId}" data-name="${esc(p.name)}" aria-label="移除 ${esc(p.name)}">${icon('x')}</button></div>`;
     }
@@ -356,6 +395,14 @@
         if (!ok) return;
         const r = await call(() => api.del(`/api/admin/bookings/${rm.dataset.remove}`));
         return refreshAfter(r.slot, r.promoted ? `已移除，並自動遞補 ${r.promoted} 位候補` : '已移除');
+      }
+      const nc = t.closest('[data-notify-copy]');
+      if (nc) {
+        const p = s.roster.find((x) => x.bookingId === nc.dataset.notifyCopy);
+        if (!p) return;
+        await copyText(buildPromoteMsg(s, p), null);
+        const r = await call(() => api.post(`/api/admin/bookings/${p.bookingId}/notify`, {}));
+        return refreshAfter(r.slot, `已複製 ${p.name} 的 LINE 遞補通知，並標記為已通知`);
       }
       const pr = t.closest('[data-promote]');
       if (pr) {
@@ -723,7 +770,20 @@
       if (!el) return;
       const a = el.dataset.action;
       if (a === 'open-slot') openSlotDrawer(el.dataset.id);
-      else if (a === 'open-client') openClient(el.dataset.id);
+      else if (a === 'copy-notify') {
+        e.stopPropagation();
+        const s = A.slotCache.get(el.dataset.slotId);
+        const p = s && s.roster.find((x) => x.bookingId === el.dataset.bookingId);
+        if (!s || !p) return;
+        await copyText(buildPromoteMsg(s, p), null);
+        await call(() => api.post(`/api/admin/bookings/${p.bookingId}/notify`, {}));
+        toast(`已複製 ${p.name} 的 LINE 遞補通知，並標記為已通知`);
+        renderPage();
+      } else if (a === 'mark-notified') {
+        e.stopPropagation();
+        await call(() => api.post(`/api/admin/bookings/${el.dataset.bookingId}/notify`, {}), '已標記為已通知');
+        renderPage();
+      } else if (a === 'open-client') openClient(el.dataset.id);
       else if (a === 'new-slot') openNewSlot(el.dataset.date);
       else if (a === 'batch') openBatch();
       else if (a === 'week-prev') { A.weekStart = D.add(A.weekStart, -7); pageSchedule(); }

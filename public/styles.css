@@ -645,6 +645,8 @@ body.admin { background: #f2f1ec; }
 .alert-row:first-of-type { border-top: 0; }
 .alert-row:hover { background: var(--surface-2); }
 .alert-row .ico { width: 17px; height: 17px; }
+.notify-row { flex-wrap: wrap; background: var(--amber-soft); padding: 12px; border: 1px solid rgba(154,107,22,.18); margin-bottom: 6px; }
+.notify-row:hover { background: #f8eed5; }
 
 /* ---------------- Weekly Schedule Grid ---------------- */
 .week-nav { display: inline-flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--line); padding: 3px; border-radius: 999px; }

@@ -210,7 +210,7 @@
       case 'waiting':
         tag = `<span class="tag tag-wait">${icon('hourglass')}候補第 ${s.my.position} 位</span>`;
         cta = '<span class="btn btn-ghost btn-sm cta">查看</span>';
-        foot = `${icon('info')}<span>截止前有人取消，系統會自動幫你遞補</span>`; break;
+        foot = `${icon('info')}<span>截止前有人取消將自動遞補，請留意「我的課程」或教練 LINE</span>`; break;
       case 'wait-expired':
         tag = `<span class="tag tag-lock">${icon('hourglass')}候補未遞補</span>`; break;
       case 'cancelled':
@@ -328,11 +328,11 @@
     const cut = `<b>${D.msLabel(s.cutoffMs)}</b>`;
     const notes = {
       open: `<div class="note note-info">${icon('unlock')}<div>預約後，${cut} 前都可以自行取消；之後名單鎖定，<b>無法取消或更改</b>。</div></div>`,
-      full: `<div class="note note-warn">${icon('hourglass')}<div>目前額滿。加入候補後你是 <b>第 ${s.waitCount + 1} 位</b>，截止前若有人取消，系統會<b>自動遞補</b>你並顯示在「我的課程」。截止時仍未遞補則候補失效。</div></div>`,
+      full: `<div class="note note-warn">${icon('hourglass')}<div>目前額滿。加入候補後你是 <b>第 ${s.waitCount + 1} 位</b>，截止前若有人取消，系統會<b>自動遞補</b>你並顯示在「我的課程」（教練也會透過 LINE 聯繫確認）。截止時仍未遞補則候補失效。</div></div>`,
       locked: `<div class="note note-lock">${icon('lock')}<div>已進入開課前 ${H()} 小時，預約已截止。想臨時加入請直接聯繫教練${contact}。</div></div>`,
       mine: `<div class="note note-info">${icon('check')}<div>${s.my && s.my.promoted ? '你已從候補<b>遞補成功</b>！' : '你已預約成功！'}在 ${cut} 前都可以一鍵<b>換時段</b>或<b>取消預約</b>。</div></div>`,
       'mine-locked': `<div class="note note-lock">${icon('lock')}<div>已進入開課前 ${H()} 小時，名單已鎖定，<b>無法換時段或取消</b>。臨時有狀況請直接聯繫教練${contact}。</div></div>`,
-      waiting: `<div class="note note-warn">${icon('hourglass')}<div>你目前是 <b>候補第 ${s.my ? s.my.position : '-'} 位</b>。截止（${D.msLabel(s.cutoffMs)}）前有人取消就會自動遞補，不需要再操作。</div></div>`,
+      waiting: `<div class="note note-warn">${icon('hourglass')}<div>你目前是 <b>候補第 ${s.my ? s.my.position : '-'} 位</b>。截止（${D.msLabel(s.cutoffMs)}）前有人取消就會自動遞補，可隨時回「我的課程」查看或留意教練 LINE 訊息。</div></div>`,
       'wait-expired': `<div class="note note-lock">${icon('lock')}<div>已過截止時間，這堂沒有遞補成功。下次可以早點預約喔！</div></div>`,
       cancelled: `<div class="note note-danger">${icon('ban')}<div>教練已取消這堂課，不需前往。如有疑問請聯繫教練${contact}。</div></div>`,
       past: '<div class="note note-lock">這堂課已結束。</div>',

@@ -269,6 +269,10 @@ function seed(keepSettings) {
   if (fullSlot) {
     d.bookings.unshift({ id: uid('b'), slotId: fullSlot.id, clientId: c0.id, status: 'waitlist', by: 'client', createdAt: now - 5 * HOUR });
   }
+  if (openSlot) {
+    const samplePromoted = bookedOf(openSlot.id).find((b) => b.clientId !== c0.id);
+    if (samplePromoted) samplePromoted.promotedAt = now - 2 * HOUR;
+  }
   return d;
 }
 
@@ -288,6 +292,7 @@ function promote(slot) {
     const b = wl.shift();
     b.status = 'booked';
     b.promotedAt = Date.now();
+    b.notifiedAt = null;
     promoted.push(b);
     booked++;
   }
@@ -335,7 +340,10 @@ function adminSlotView(slot) {
   const v = slotView(slot);
   const person = (b) => {
     const c = clientById(b.clientId) || { name: '（已刪除）', phone: '' };
-    return { bookingId: b.id, clientId: b.clientId, name: c.name, phone: c.phone, createdAt: b.createdAt, by: b.by, promoted: !!b.promotedAt };
+    return {
+      bookingId: b.id, clientId: b.clientId, name: c.name, phone: c.phone,
+      createdAt: b.createdAt, by: b.by, promoted: Boolean(b.promotedAt), notifiedAt: b.notifiedAt || null,
+    };
   };
   v.roster = activeOf(slot.id).map(person);
   v.waitlist = waitOf(slot.id).map(person);
@@ -662,9 +670,19 @@ app.post('/api/admin/bookings/:id/promote', wrap(async (req, res) => {
   const slot = db.slots.find((s) => s.id === b.slotId);
   const body = req.body || {};
   if (activeOf(slot.id).length >= slot.capacity && !body.force) throw httpErr(409, '名額已滿，確定要超額加入嗎？', 'FULL');
-  b.status = 'booked'; b.promotedAt = Date.now();
+  b.status = 'booked'; b.promotedAt = Date.now(); b.notifiedAt = null;
   await save();
   res.json({ slot: adminSlotView(slot) });
+}));
+
+app.post('/api/admin/bookings/:id/notify', wrap(async (req, res) => {
+  requireAdmin(req);
+  const b = db.bookings.find((x) => x.id === req.params.id && x.status === 'booked');
+  if (!b) throw httpErr(404, '找不到預約紀錄');
+  b.notifiedAt = Date.now();
+  await save();
+  const slot = db.slots.find((s) => s.id === b.slotId);
+  res.json({ ok: true, slot: slot ? adminSlotView(slot) : null });
 }));
 
 app.delete('/api/admin/bookings/:id', wrap(async (req, res) => {
